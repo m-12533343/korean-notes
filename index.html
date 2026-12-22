@@ -3,132 +3,146 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>korean-notes · 闯关版</title>
+  <title>korean-notes · Sunset</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: "Batang", "바탕", serif;
-      background: #f6f4ef;
-      color: #1f1e1c;
-      margin: 0;
-      padding: 32px 16px;
+      font-family: "Batang", "바탕", "Noto Serif KR", serif;
+      color: #241916;
+      background: linear-gradient(180deg, #ffbe85 0%, #f48c6c 42%, #7c4d6f 78%, #2e233b 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 日落首屏 */
+    .hero {
+      position: relative;
+      min-height: 100vh;
       display: flex;
+      flex-direction: column;
       justify-content: center;
-    }
-    .app {
-      width: 100%;
-      max-width: 640px;
-      background: #fffdf9;
-      border: 1px solid #e4ddd0;
-      border-radius: 20px;
-      padding: 28px;
-    }
-    .bar {
-      height: 8px;
-      background: #ece6da;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 20px;
-    }
-    .bar > div {
-      height: 100%;
-      width: 0%;
-      background: #2f6f4e;
-      transition: width 0.25s ease;
-    }
-    .prompt { font-size: 28px; margin: 12px 0 6px; }
-    .hint { color: #6c655a; font-size: 14px; margin-bottom: 18px; }
-    .options { display: grid; gap: 10px; }
-    button.opt {
-      font-family: inherit;
-      font-size: 16px;
-      text-align: left;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid #d9d1c3;
-      background: #faf8f3;
-      cursor: pointer;
-    }
-    button.opt.ok { border-color: #2f6f4e; background: #e8f4ed; }
-    button.opt.bad { border-color: #b44332; background: #fbeae7; }
-    .footer {
-      margin-top: 20px;
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      text-align: center;
+      padding: 48px 24px;
+      color: #fffaf2;
+    }
+    .sun {
+      position: absolute;
+      width: min(320px, 62vw);
+      height: min(320px, 62vw);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3c4 0%, #ffbe6b 55%, rgba(255, 130, 92, 0) 75%);
+      filter: blur(2px);
+      animation: sunFloat 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      animation: heroIn 1s ease-out both;
+    }
+    .kicker {
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 56px);
+      line-height: 1.2;
+      margin-bottom: 16px;
+      text-shadow: 0 4px 24px rgba(46, 35, 59, 0.25);
+    }
+    .hero p {
+      font-size: 17px;
+      line-height: 1.8;
+      opacity: 0.95;
+      margin-bottom: 28px;
+    }
+    .cta {
+      display: inline-block;
+      text-decoration: none;
+      color: #2e233b;
+      background: #fffaf2;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-size: 15px;
+      box-shadow: 0 10px 26px rgba(46, 35, 59, 0.22);
+      transition: transform 0.2s ease;
+    }
+    .cta:hover { transform: translateY(-2px); }
+    .scroll-hint {
+      position: absolute;
+      bottom: 26px;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: rgba(255, 250, 242, 0.85);
+      animation: bob 2.2s ease-in-out infinite;
+    }
+
+    /* 往下滑的简介区 */
+    .content {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 36px 20px 84px;
+      display: grid;
+      gap: 22px;
+    }
+    .panel {
+      background: rgba(255, 251, 245, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 22px;
+      padding: 30px 28px;
+      box-shadow: 0 16px 36px rgba(33, 21, 38, 0.16);
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .panel.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .panel h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: #3a2335;
+    }
+    .panel p {
+      font-size: 16px;
+      line-height: 1.85;
+      color: #4d3b43;
+    }
+    .grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .mini {
+      background: #fff7ec;
+      border: 1px solid #ecd8c5;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .mini strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 6px;
+      color: #2e233b;
+    }
+    .mini span {
       font-size: 14px;
+      line-height: 1.65;
+      color: #5d4a50;
     }
-    .next {
-      padding: 10px 18px;
-      border-radius: 10px;
-      border: 0;
-      background: #232220;
-      color: #fffdf9;
-      cursor: pointer;
+
+    @keyframes sunFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-14px) scale(1.03); }
     }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="bar"><div id="progress"></div></div>
-    <div id="q-index" class="hint"></div>
-    <div id="word" class="prompt"></div>
-    <div id="sub" class="hint"></div>
-    <div id="options" class="options"></div>
-    <div class="footer">
-      <a href="./VOCAB.pdf" target="_blank" rel="noopener">对照 VOCAB.pdf</a>
-      <div>
-        <button class="next" id="speak" type="button">听发音</button>
-        <button class="next" id="next" type="button">下一题</button>
-      </div>
-    </div>
-  </div>
-  <script>
-    const quiz = [
-      { ko: "안녕하세요", tip: "常见问候", choices: ["你好", "谢谢", "再见"], ans: 0 },
-      { ko: "감사합니다", tip: "礼貌表达", choices: ["对不起", "谢谢", "请稍等"], ans: 1 },
-      { ko: "물", tip: "日常名词", choices: ["饭", "茶", "水"], ans: 2 }
-    ];
-    let i = 0, locked = false;
-    const render = () => {
-      const q = quiz[i];
-      locked = false;
-      document.getElementById("progress").style.width = ${(i / quiz.length) * 100}%;
-      document.getElementById("q-index").textContent = 第 ${i + 1} / ${quiz.length} 题;
-      document.getElementById("word").textContent = q.ko;
-      document.getElementById("sub").textContent = q.tip;
-      const box = document.getElementById("options");
-      box.innerHTML = "";
-      q.choices.forEach((text, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "opt";
-        btn.textContent = text;
-        btn.onclick = () => {
-          if (locked) return;
-          locked = true;
-          btn.classList.add(idx === q.ans ? "ok" : "bad");
-          if (idx !== q.ans) box.children[q.ans].classList.add("ok");
-        };
-        box.appendChild(btn);
-      });
-    };
-    document.getElementById("speak").onclick = () => {
-      const u = new SpeechSynthesisUtterance(quiz[i].ko);
-      u.lang = "ko-KR";
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    };
-    document.getElementById("next").onclick = () => {
-      if (i < quiz.length - 1) { i++; render(); }
-      else {
-        document.getElementById("progress").style.width = "100%";
-        document.getElementById("word").textContent = "本轮完成";
-        document.getElementById("sub").textContent = "可以点左下角打开 VOCAB.pdf 复习，或刷新重来。";
-        document.getElementById("options").innerHTML = "";
-      }
-    };
-    render();
-  </script>
-</body>
-</html>
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(18px); }
